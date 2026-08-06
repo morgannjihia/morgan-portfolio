@@ -62,6 +62,7 @@ export default function TestimonialsSection() {
 
   // Scroll reveal animation
   useEffect(() => {
+    if (sectionRef.current) sectionRef.current.classList.add('is-visible');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

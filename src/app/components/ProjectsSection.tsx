@@ -2,9 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { projects } from '@/config/siteData';
-
-
 
 export default function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -12,6 +11,7 @@ export default function ProjectsSection() {
   const [hoverImageId, setHoverImageId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (sectionRef.current) sectionRef.current.classList.add('is-visible');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -46,9 +46,17 @@ export default function ProjectsSection() {
               <span className="block text-muted-foreground/40 char-reveal" style={{ transitionDelay: '0.1s' }}>Projects.</span>
             </h2>
           </div>
-          <p className="reveal-blur text-sm font-mono text-muted-foreground max-w-xs text-right">
-            Real lab work from ICT training
-          </p>
+          <div className="flex flex-col items-end gap-3">
+            <p className="reveal-blur text-sm font-mono text-muted-foreground max-w-xs text-right">
+              Real lab work from ICT training
+            </p>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 rounded-full px-3 py-1 hover:bg-primary/10 transition-colors"
+            >
+              View Projects Page ↗
+            </Link>
+          </div>
         </div>
 
         {/* Project list */}

@@ -194,7 +194,7 @@ export default function HeroSection() {
             </a>
 
             <a
-              href="#contact"
+              href="/contact"
               className="px-5 py-3 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-white/5 hover:border-primary/40 transition-all duration-300"
             >
               Hire Me

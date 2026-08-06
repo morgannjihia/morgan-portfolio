@@ -31,6 +31,7 @@ export default function ContactSection() {
   };
 
   useEffect(() => {
+    if (sectionRef.current) sectionRef.current.classList.add('is-visible');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

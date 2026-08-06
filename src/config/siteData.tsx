@@ -133,7 +133,7 @@ export const projects = [
 ];
 
 // ─────────────────────────────────────────────
-// SKILLS
+// SKILLSc
 // ─────────────────────────────────────────────
 // colSpan controls how wide the card is on the grid.
 // 'col-span-2' = wide card, 'col-span-1' = narrow card

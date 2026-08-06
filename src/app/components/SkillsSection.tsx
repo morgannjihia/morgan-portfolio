@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { skills } from '@/config/siteData';
-
-
-
 
 export default function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -63,9 +61,17 @@ export default function SkillsSection() {
               </span>
             </h2>
           </div>
-          <p className="reveal-blur text-sm font-mono text-muted-foreground max-w-xs text-right">
-            // HARDWARE // NETWORKS // SUPPORT
-          </p>
+          <div className="flex flex-col items-end gap-3">
+            <p className="reveal-blur text-sm font-mono text-muted-foreground max-w-xs text-right">
+              // HARDWARE // NETWORKS // SUPPORT
+            </p>
+            <Link
+              href="/skills"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 rounded-full px-3 py-1 hover:bg-primary/10 transition-colors"
+            >
+              View Skills Page ↗
+            </Link>
+          </div>
         </div>
 
         {/* Bento grid */}

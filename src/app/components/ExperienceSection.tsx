@@ -8,6 +8,7 @@ export default function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (sectionRef.current) sectionRef.current.classList.add('is-visible');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

@@ -39,8 +39,8 @@ export default function Header() {
   return (
     <>
       <nav
-        className={`fixed top-0 inset-x-0 z-50 px-6 py-5 flex justify-between items-center transition-all duration-500 pointer-events-none ${
-          scrolled ? 'py-3' : 'py-5'
+        className={`fixed top-0 inset-x-0 z-50 px-6 flex justify-between items-center transition-all duration-500 bg-background/80 backdrop-blur-md border-b border-border/40 ${
+          scrolled ? 'py-3 shadow-lg' : 'py-5'
         }`}
       >
         {/* Left: Logo */}
@@ -62,13 +62,12 @@ export default function Header() {
           }`}
         >
           {navLinks?.map((link) => {
-            const targetHref = pathname === '/' ? link.hash : link.href;
             const isActive = pathname === link.href;
 
             return (
               <Link
                 key={link.label}
-                href={targetHref}
+                href={link.href}
                 className={`group/link relative text-xs font-medium rounded-full px-5 py-2 transition-colors duration-200 ${
                   isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground'
                 }`}
@@ -112,7 +111,7 @@ export default function Header() {
 
           {/* Hire Me CTA */}
           <Link
-            href={pathname === '/' ? '#contact' : '/contact'}
+            href="/contact"
             className="pointer-events-auto flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold tracking-tight hover:bg-accent transition-colors duration-300 shadow-lg"
           >
             Hire Me
@@ -151,12 +150,10 @@ export default function Header() {
           onClick={handleNavClick}
         >
           {navLinks?.map((link) => {
-            const targetHref = pathname === '/' ? link.hash : link.href;
-
             return (
               <Link
                 key={link.label}
-                href={targetHref}
+                href={link.href}
                 onClick={handleNavClick}
                 className="text-2xl font-semibold text-foreground hover:text-primary transition-colors duration-200"
               >
