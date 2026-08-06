@@ -36,7 +36,7 @@ export default function ProjectsSection() {
     >
       <div className="max-w-[1400px] mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
           <div>
             <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4 block reveal-blur">
               Hands-On Work
@@ -46,8 +46,8 @@ export default function ProjectsSection() {
               <span className="block text-muted-foreground/40 char-reveal" style={{ transitionDelay: '0.1s' }}>Projects.</span>
             </h2>
           </div>
-          <div className="flex flex-col items-end gap-3">
-            <p className="reveal-blur text-sm font-mono text-muted-foreground max-w-xs text-right">
+          <div className="flex flex-col items-start md:items-end gap-3 w-full md:w-auto">
+            <p className="reveal-blur text-sm font-mono text-muted-foreground text-left md:text-right">
               Real lab work from ICT training
             </p>
             <Link
@@ -59,8 +59,94 @@ export default function ProjectsSection() {
           </div>
         </div>
 
-        {/* Project list */}
-        <div className="flex flex-col w-full">
+        {/* Mobile Swipe Hint */}
+        <div className="flex items-center justify-between text-xs font-mono text-muted-foreground mb-4 md:hidden">
+          <span>← Swipe to explore projects →</span>
+          <span className="text-[10px] text-primary bg-primary/10 border border-primary/20 rounded px-2 py-0.5">
+            {projects.length} Projects
+          </span>
+        </div>
+
+        {/* Mobile Horizontal Snap Carousel */}
+        <div className="flex md:hidden overflow-x-auto snap-x snap-mandatory gap-4 pb-6 -mx-6 px-6 no-scrollbar">
+          {projects.map((project) => (
+            <div
+              key={project.id}
+              className="snap-center shrink-0 w-[85vw] max-w-[340px] glass-panel rounded-2xl p-5 flex flex-col justify-between border border-border/80"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-mono text-xs text-primary font-semibold">
+                    {project.number}
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground border border-border rounded px-2 py-0.5">
+                    {project.year}
+                  </span>
+                </div>
+
+                <h3 className="text-lg font-bold text-foreground mb-2 leading-snug">
+                  {project.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 mb-4">
+                  {project.description}
+                </p>
+
+                {/* Tags */}
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[9px] font-mono text-muted-foreground bg-secondary/50 border border-border rounded px-1.5 py-0.5"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <button
+                  onClick={() => toggleExpand(project.id)}
+                  className="w-full flex items-center justify-center gap-2 text-xs font-mono text-primary border border-primary/30 rounded-xl py-2.5 hover:bg-primary/10 transition-all"
+                >
+                  {expandedId === project.id ? 'Collapse Details' : 'Read Full Details'}
+                </button>
+
+                {/* Mobile Expanded detail */}
+                {expandedId === project.id && (
+                  <div className="mt-4 pt-4 border-t border-border flex flex-col gap-3 text-left">
+                    {project.images && project.images.length > 0 && (
+                      <div className="relative w-full h-44 rounded-xl overflow-hidden border border-border">
+                        <Image
+                          src={project.images[0]}
+                          alt={project.title}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <p className="text-xs font-mono text-muted-foreground leading-relaxed">
+                      {project.expandedDescription}
+                    </p>
+                    {project.link && (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-mono text-primary border border-primary/40 rounded-lg py-2 text-center"
+                      >
+                        View Live Site ↗
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Accordion List */}
+        <div className="hidden md:flex flex-col w-full">
           {projects.map((project, index) => (
             <div
               key={project.id}
@@ -125,17 +211,14 @@ export default function ProjectsSection() {
                 }`}
               >
                 <div className="px-4 pb-8 ml-0 lg:ml-12">
-              {/* Project image gallery */}
                   <div className="mb-6 max-w-2xl">
                     {project.images && project.images.length > 0 ? (
                       <div className="flex flex-col gap-3">
-                        {/* Image counter badge */}
                         {project.images.length > 1 && (
                           <span className="text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded px-2 py-0.5 self-start">
                             {project.images.length} Photos
                           </span>
                         )}
-                        {/* Scrollable gallery row */}
                         <div className={`grid gap-3 ${project.images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
                           {project.images.map((src, i) => (
                             <div key={i} className="relative w-full h-56 rounded-xl overflow-hidden border border-border shadow-lg">
@@ -162,7 +245,6 @@ export default function ProjectsSection() {
                     )}
                   </div>
 
-                  {/* Project video gallery */}
                   {project.videos && project.videos.length > 0 && (
                     <div className="mb-6 max-w-2xl flex flex-col gap-3">
                       {project.videos.length > 1 && (
@@ -185,14 +267,12 @@ export default function ProjectsSection() {
                     </div>
                   )}
 
-
                   <div className="glass-panel rounded-lg p-5 max-w-2xl">
                     <pre className="text-xs font-mono text-muted-foreground whitespace-pre-wrap leading-relaxed">
                       {project.expandedDescription}
                     </pre>
                   </div>
 
-                  {/* Live site link button */}
                   {project.link && (
                     <div className="mt-4 max-w-2xl">
                       <a
@@ -207,52 +287,10 @@ export default function ProjectsSection() {
                           <line x1="10" y1="14" x2="21" y2="3"/>
                         </svg>
                         View Live Site
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-0 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-200">
-                          <path d="M5 12h14M12 5l7 7-7 7"/>
-                        </svg>
                       </a>
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* Hover image (desktop only) — placeholder */}
-              <div
-                className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-48 pointer-events-none transition-all duration-500 z-20 hidden lg:block ${
-                  hoverImageId === project.id && expandedId !== project.id
-                    ? 'opacity-100 scale-100' :'opacity-0 scale-90'
-                }`}
-                style={{
-                  transform: `translate(-50%, -50%) rotate(${index % 2 === 0 ? '2deg' : '-2deg'})`,
-                }}
-              >
-                {/* TODO: replace with real project screenshot */}
-                {project.images && project.images.length > 0 ? (
-                  <div className="relative w-full h-full rounded-xl overflow-hidden border border-primary/20">
-                    <Image src={project.images[0]} alt={project.title} fill sizes="320px" className="object-cover" />
-                  </div>
-                ) : (
-                  <div className="w-full h-full glass-panel rounded-xl border border-primary/20 flex flex-col items-center justify-center gap-2">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-muted-foreground opacity-40">
-                      <rect x="3" y="3" width="18" height="18" rx="2"/>
-                      <circle cx="8.5" cy="8.5" r="1.5"/>
-                      <polyline points="21 15 16 10 5 21"/>
-                    </svg>
-                    <span className="text-[10px] font-mono text-muted-foreground opacity-50">Photo coming soon</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Arrow icon */}
-              <div className="absolute bottom-8 right-4 hidden lg:block">
-                <svg
-                  className="w-5 h-5 text-foreground -rotate-45 group-hover:rotate-0 transition-transform duration-500 opacity-0 group-hover:opacity-100"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
               </div>
             </div>
           ))}

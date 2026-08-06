@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
+import MobileDock from '@/components/MobileDock';
 import '../styles/tailwind.css';
 
 const manrope = Manrope({
@@ -40,6 +41,7 @@ export default function RootLayout({
     <html lang="en" className={manrope.variable}>
       <body className={manrope.className}>
         {children}
+        <MobileDock />
       </body>
     </html>
   );

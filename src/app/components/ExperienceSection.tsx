@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { experience, experienceHeader } from '@/config/siteData';
 
 export default function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (sectionRef.current) sectionRef.current.classList.add('is-visible');
@@ -20,6 +22,10 @@ export default function ExperienceSection() {
     if (sectionRef?.current) observer?.observe(sectionRef?.current);
     return () => observer?.disconnect();
   }, []);
+
+  const toggleExpand = (id: string) => {
+    setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section
@@ -42,6 +48,12 @@ export default function ExperienceSection() {
             <p className="text-sm text-muted-foreground font-light leading-relaxed reveal-blur mb-6">
               {experienceHeader.description}
             </p>
+            <Link
+              href="/experience"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 rounded-full px-3 py-1 hover:bg-primary/10 transition-colors self-start"
+            >
+              View Experience Page ↗
+            </Link>
           </div>
 
           {/* Quick Stats / Focus Areas Glass Widget */}
@@ -65,94 +77,58 @@ export default function ExperienceSection() {
 
         {/* Right: Timeline entries */}
         <div className="lg:col-span-8 flex flex-col gap-6">
-          {experience.map((item) => (
-            <div key={item.id} className="glass-panel rounded-xl p-6 hover-shine hover:border-primary/20 transition-all duration-300 group">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${item.dotColor}`} />
-                    <span className="text-xs font-mono text-primary uppercase tracking-widest">{item.type}</span>
+          {experience.map((item) => {
+            const isExpanded = expandedItems[item.id] ?? true;
+
+            return (
+              <div key={item.id} className="glass-panel rounded-xl p-6 hover-shine hover:border-primary/20 transition-all duration-300 group">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between sm:justify-start gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${item.dotColor}`} />
+                        <span className="text-xs font-mono text-primary uppercase tracking-widest">{item.type}</span>
+                      </div>
+
+                      {/* Mobile toggle button */}
+                      {item.bullets.length > 0 && (
+                        <button
+                          onClick={() => toggleExpand(item.id)}
+                          className="sm:hidden text-[10px] font-mono text-primary border border-primary/30 rounded px-2 py-0.5"
+                        >
+                          {isExpanded ? 'Hide' : 'Expand'}
+                        </button>
+                      )}
+                    </div>
+                    <h3 className="text-lg font-semibold text-foreground tracking-tight">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">{item.institution}</p>
+                    {item.startDate && (
+                      <p className="text-xs font-mono text-muted-foreground/60">Started: {item.startDate}</p>
+                    )}
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground tracking-tight">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.institution}</p>
-                  {item.startDate && (
-                    <p className="text-xs font-mono text-muted-foreground/60">Started: {item.startDate}</p>
+                  {item.status && (
+                    <span className={`${item.statusStyle} text-xs font-mono px-3 py-1.5 rounded-full shrink-0 self-start`}>
+                      {item.status}
+                    </span>
                   )}
                 </div>
-                {item.status && (
-                  <span className={`${item.statusStyle} text-xs font-mono px-3 py-1.5 rounded-full shrink-0 self-start`}>
-                    {item.status}
-                  </span>
+
+                {/* Bullet list */}
+                {item.bullets.length > 0 && (
+                  <ul className={`flex flex-col gap-2 mt-2 transition-all ${isExpanded ? 'block' : 'hidden sm:flex'}`}>
+                    {item.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2 text-xs text-muted-foreground">
+                        <span className="text-primary mt-0.5 shrink-0">›</span>
+                        {bullet}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-
-              {/* Bullet list (for lab work entries) */}
-              {item.bullets.length > 0 && (
-                <ul className="flex flex-col gap-2 mt-2">
-                  {item.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-2 text-xs text-muted-foreground">
-                      <span className="text-primary mt-0.5 shrink-0">›</span>
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {/* Tag list */}
-              {item.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {item.tags.map((tag) => (
-                    <span key={tag} className="text-[10px] font-mono text-muted-foreground border border-border rounded px-2 py-0.5">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {/* Image gallery */}
-              {item.images && item.images.length > 0 && (
-                <div className={`grid gap-2 mt-4 ${item.images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                  {item.images.map((src, i) => (
-                    <div key={i} className="relative w-full h-40 rounded-lg overflow-hidden border border-border">
-                      <Image
-                        src={src}
-                        alt={`${item.title} — photo ${i + 1}`}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 300px"
-                        className="object-contain bg-black/20"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Video player */}
-              {item.videos && item.videos.length > 0 && (
-                <div className="flex flex-col gap-2 mt-4">
-                  {item.videos.map((src, i) => (
-                    <div key={i} className="rounded-lg overflow-hidden border border-border bg-black/30">
-                      <video controls className="w-full max-h-48 object-contain" preload="metadata">
-                        <source src={src} type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
-      {/* Color contrast note (WCAG AA audit) */}
-      {/*
-        WCAG AA Color Contrast Audit:
-        - Background: #030A14 (very dark navy)
-        - text-foreground (#E2E8F0): contrast ratio ~14:1 ✓ PASSES
-        - text-muted-foreground (#94A3B8): contrast ratio ~5.2:1 ✓ PASSES AA (was borderline with original site's gray-blue on dark navy)
-        - text-primary (#0EA5E9): contrast ratio ~4.6:1 ✓ PASSES AA
-        - If original site used something like #6B7280 on #0A1628: that would be ~3.8:1 ✗ FAILS
-          Recommended fix: lighten to #94A3B8 (#94A3B8 on #030A14 = ~5.2:1) ✓
-        - All body text in this design uses --muted-foreground: #94A3B8 which passes AA.
-      */}
     </section>
   );
 }
