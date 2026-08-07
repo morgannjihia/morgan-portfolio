@@ -31,21 +31,21 @@ export default function ExperienceSection() {
     <section
       ref={sectionRef}
       id="experience"
-      className="relative py-24 px-6 lg:px-12 border-t border-border bg-secondary/30"
+      className="relative py-16 md:py-24 px-5 lg:px-12 border-t border-border bg-secondary/30"
     >
-      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
-        {/* Left: Heading & Quick Highlights (Sticky) */}
-        <div className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-6">
+        {/* Left: Heading & Quick Highlights — sticky on desktop only */}
+        <div className="lg:col-span-4 lg:sticky lg:top-32 flex flex-col gap-5">
           <div>
-            <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4 block reveal-blur">
+            <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3 block reveal-blur">
               {experienceHeader.sectionTag}
             </span>
-            <h2 className="text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-[0.9] mb-6">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-[0.9] mb-4">
               <span className="block char-reveal" style={{ transitionDelay: '0s' }}>{experienceHeader.titleLine1}</span>
               <span className="block text-muted-foreground/40 char-reveal" style={{ transitionDelay: '0.1s' }}>{experienceHeader.titleLine2}</span>
             </h2>
-            <p className="text-sm text-muted-foreground font-light leading-relaxed reveal-blur mb-6">
+            <p className="text-sm text-muted-foreground font-light leading-relaxed reveal-blur mb-4">
               {experienceHeader.description}
             </p>
             <Link
@@ -58,12 +58,12 @@ export default function ExperienceSection() {
 
           {/* Quick Stats / Focus Areas Glass Widget */}
           {experienceHeader.highlights && experienceHeader.highlights.length > 0 && (
-            <div className="glass-panel rounded-xl p-5 border border-primary/20 flex flex-col gap-3 reveal-blur">
+            <div className="glass-panel rounded-xl p-4 sm:p-5 border border-primary/20 flex flex-col gap-3 reveal-blur">
               <span className="text-xs font-mono text-primary uppercase tracking-widest flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                 {experienceHeader.highlightsTitle || 'Quick Summary'}
               </span>
-              <div className="flex flex-col gap-2.5 text-xs text-secondary-foreground font-light">
+              <div className="flex flex-col gap-2 text-xs text-secondary-foreground font-light">
                 {experienceHeader.highlights.map((highlight, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <span className="text-primary font-bold">✓</span>

@@ -67,6 +67,37 @@
 }
 
 @layer utilities {
+  /* ─── No scrollbar (used on horizontal carousels) ─── */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ─── Safe bottom padding for iOS home bar ─── */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 1rem);
+  }
+
+  /* ─── Mobile bottom nav ─── */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    inset-x: 0;
+    z-index: 60;
+    background: rgba(3, 10, 20, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0.5rem 1rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
   .glass-panel {
     background: rgba(255, 255, 255, 0.02);
     backdrop-filter: blur(20px);
@@ -253,6 +284,28 @@
     font-size: 0.75rem;
     font-family: var(--font-mono);
     letter-spacing: 0.05em;
+  }
+
+  /* ─── Mobile section padding reduction ─── */
+  @media (max-width: 768px) {
+    .section-padding {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+  }
+
+  /* ─── Smooth momentum scrolling on iOS ─── */
+  .scroll-touch {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* ─── Mobile active press state for cards ─── */
+  @media (max-width: 1024px) {
+    .glass-panel:active {
+      transform: scale(0.98);
+      transition: transform 0.1s ease;
+    }
   }
 }
 

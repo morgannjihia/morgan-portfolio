@@ -117,7 +117,7 @@ export default function Header() {
             Hire Me
           </Link>
 
-          {/* Mobile hamburger */}
+          {/* Mobile hamburger — only visible on md (tablets) */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"

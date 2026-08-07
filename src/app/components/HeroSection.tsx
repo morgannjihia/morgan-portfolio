@@ -39,16 +39,20 @@ export default function HeroSection() {
       }
     }, 100);
 
-    // Parallax on scroll
+    // Parallax on scroll — reduced on mobile to avoid content disappearing too fast
     const handleScroll = () => {
       const scrolled = window.scrollY;
       if (scrolled > window.innerHeight) return;
+      const isMobile = window.innerWidth < 768;
+      const textFactor = isMobile ? 0.06 : 0.15;
+      const visualFactor = isMobile ? -0.03 : -0.08;
+      const fadeStart = isMobile ? window.innerHeight * 1.2 : window.innerHeight * 0.8;
       if (textRef.current) {
-        textRef.current.style.transform = `translate3d(0, ${scrolled * 0.15}px, 0)`;
-        textRef.current.style.opacity = String(Math.max(0, 1 - scrolled / (window.innerHeight * 0.8)));
+        textRef.current.style.transform = `translate3d(0, ${scrolled * textFactor}px, 0)`;
+        textRef.current.style.opacity = String(Math.max(0, 1 - scrolled / fadeStart));
       }
       if (visualRef.current) {
-        visualRef.current.style.transform = `translate3d(0, ${scrolled * -0.08}px, 0)`;
+        visualRef.current.style.transform = `translate3d(0, ${scrolled * visualFactor}px, 0)`;
       }
     };
 
@@ -59,11 +63,12 @@ export default function HeroSection() {
     };
   }, []);
 
+
   return (
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-28 pb-20 px-6 lg:px-12"
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-24 pb-16 px-5 lg:px-12"
     >
       {/* Atmospheric background — smooth centred radial glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -158,7 +163,7 @@ export default function HeroSection() {
           {/* Massive headline with light-scan */}
           <h1
             className="text-foreground leading-[0.85] tracking-tighter font-sans font-extrabold select-none"
-            style={{ fontSize: 'clamp(3rem, 10vw, 8rem)' }}
+            style={{ fontSize: 'clamp(2.6rem, 10vw, 8rem)' }}
           >
             <span className="block">
               <CharReveal text={profileData.firstName} delayStart={0.1} />
@@ -185,7 +190,7 @@ export default function HeroSection() {
           <div className="reveal-blur flex flex-wrap gap-3 pt-2">
             <a
               href="#projects"
-              className="group flex items-center gap-2 px-5 py-3 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-300 shadow-lg"
+              className="group flex items-center gap-2 px-5 py-3 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-300 shadow-lg flex-1 sm:flex-none justify-center sm:justify-start"
             >
               View My Work
               <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -195,7 +200,7 @@ export default function HeroSection() {
 
             <a
               href="/contact"
-              className="px-5 py-3 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-white/5 hover:border-primary/40 transition-all duration-300"
+              className="px-5 py-3 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-white/5 hover:border-primary/40 transition-all duration-300 flex-1 sm:flex-none text-center"
             >
               Hire Me
             </a>
@@ -205,7 +210,7 @@ export default function HeroSection() {
             <a
               href={profileData.cvPath}
               download
-              className="group flex items-center gap-2 px-5 py-3 rounded-lg glass-panel-strong text-primary text-sm font-medium hover:bg-primary/10 transition-all duration-300"
+              className="group flex items-center gap-2 px-5 py-3 rounded-lg glass-panel-strong text-primary text-sm font-medium hover:bg-primary/10 transition-all duration-300 w-full sm:w-auto justify-center"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a1 1 0 001 1h16a1 1 0 001-1v-3" />
@@ -215,12 +220,12 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Right: Profile photo panel */}
+        {/* Right: Profile photo panel — hidden on very small screens, shows above text on mobile via order */}
         <div
           ref={visualRef}
-          className="lg:col-span-5 flex items-center justify-center relative pointer-events-none select-none"
+          className="lg:col-span-5 flex items-center justify-center relative pointer-events-none select-none order-first lg:order-last"
         >
-          <div className="relative w-72 h-72 lg:w-96 lg:h-96 reveal-blur">
+          <div className="relative w-44 h-44 sm:w-64 sm:h-64 lg:w-96 lg:h-96 reveal-blur">
             {/* Glow ring behind photo */}
             <div className="absolute inset-0 rounded-full bg-primary/10 blur-2xl scale-110" />
             <div className="absolute inset-2 rounded-full border border-primary/20" />

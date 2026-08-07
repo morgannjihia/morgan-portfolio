@@ -14,6 +14,7 @@ const manrope = Manrope({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
@@ -39,7 +40,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={manrope.variable}>
-      <body className={manrope.className}>
+      {/* pb-28 on mobile gives clearance above the MobileDock floating pill */}
+      <body className={`${manrope.className} pb-28 md:pb-0`}>
         {children}
         <MobileDock />
       </body>

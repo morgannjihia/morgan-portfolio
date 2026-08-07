@@ -10,13 +10,12 @@ export default function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [expandedSkillId, setExpandedSkillId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Immediately mark visible (Skills is above the fold on most screens)
     if (sectionRef.current) sectionRef.current.classList.add('is-visible');
     if (gridRef.current) gridRef.current.classList.add('is-visible');
 
-    // Also observe so it re-triggers when scrolling back up
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -34,14 +33,33 @@ export default function SkillsSection() {
     return () => observer.disconnect();
   }, []);
 
+  const getCountForCategory = (cat: string) => {
+    if (cat === 'All') return skills.length;
+    return skills.filter((skill) => {
+      const title = skill.title.toLowerCase();
+      const desc = skill.description.toLowerCase();
+      if (cat === 'Hardware') return title.includes('hardware') || desc.includes('hardware');
+      if (cat === 'Networking') return title.includes('network') || title.includes('lan') || desc.includes('network');
+      if (cat === 'Support') return title.includes('support') || title.includes('os') || title.includes('troubleshooting');
+      if (cat === 'Web Dev') return title.includes('web') || desc.includes('web');
+      return true;
+    }).length;
+  };
+
   const filteredSkills = skills.filter((skill) => {
     if (activeCategory === 'All') return true;
-    if (activeCategory === 'Hardware') return skill.title.toLowerCase().includes('hardware') || skill.description.toLowerCase().includes('hardware');
-    if (activeCategory === 'Networking') return skill.title.toLowerCase().includes('network') || skill.title.toLowerCase().includes('lan') || skill.description.toLowerCase().includes('network');
-    if (activeCategory === 'Support') return skill.title.toLowerCase().includes('support') || skill.title.toLowerCase().includes('os') || skill.title.toLowerCase().includes('troubleshooting');
-    if (activeCategory === 'Web Dev') return skill.title.toLowerCase().includes('web') || skill.description.toLowerCase().includes('web');
+    const title = skill.title.toLowerCase();
+    const desc = skill.description.toLowerCase();
+    if (activeCategory === 'Hardware') return title.includes('hardware') || desc.includes('hardware');
+    if (activeCategory === 'Networking') return title.includes('network') || title.includes('lan') || desc.includes('network');
+    if (activeCategory === 'Support') return title.includes('support') || title.includes('os') || title.includes('troubleshooting');
+    if (activeCategory === 'Web Dev') return title.includes('web') || desc.includes('web');
     return true;
   });
+
+  const toggleExpand = (id: string) => {
+    setExpandedSkillId((prev) => (prev === id ? null : id));
+  };
 
   return (
     <section
@@ -86,76 +104,106 @@ export default function SkillsSection() {
           </div>
         </div>
 
-        {/* Mobile Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar -mx-6 px-6 sm:mx-0 sm:px-0">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-xs font-mono whitespace-nowrap transition-all duration-200 border ${
-                activeCategory === cat
-                  ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-md shadow-primary/20'
-                  : 'bg-secondary/40 text-muted-foreground border-border hover:border-primary/40'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        {/* Sticky Mobile/Tablet Filter Pills with Counts */}
+        <div className="sticky top-20 z-30 bg-background/80 backdrop-blur-md py-3 -mx-6 px-6 lg:mx-0 lg:px-0 mb-8 border-y border-border/50 lg:border-none">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {categories.map((cat) => {
+              const count = getCountForCategory(cat);
+              const isActive = activeCategory === cat;
+
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono whitespace-nowrap transition-all duration-200 border flex items-center gap-1.5 ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-md shadow-primary/20 scale-105'
+                      : 'bg-secondary/40 text-muted-foreground border-border hover:border-primary/40'
+                  }`}
+                >
+                  <span>{cat}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-black/20 text-primary-foreground' : 'bg-primary/10 text-primary'}`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Bento grid */}
+        {/* Compact 2-column mobile/tablet grid, 4-column desktop */}
         <div
           ref={gridRef}
-          className="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-3"
+          className="stagger-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
           {filteredSkills.map((skill) => {
-            const responsiveSpan = skill.colSpan === 'col-span-2' ? 'col-span-1 sm:col-span-2' : 'col-span-1';
+            const isExpanded = expandedSkillId === skill.id;
 
             return (
               <div
                 key={skill.id}
-                className={`${responsiveSpan} group relative glass-panel rounded-xl p-5 sm:p-6 flex flex-col gap-4 hover-shine hover:border-primary/20 transition-all duration-500 hover:bg-white/[0.03] cursor-default`}
+                onClick={() => toggleExpand(skill.id)}
+                className={`group relative glass-panel rounded-xl p-3.5 sm:p-5 flex flex-col justify-between hover-shine hover:border-primary/30 transition-all duration-300 cursor-pointer ${
+                  isExpanded ? 'border-primary/50 bg-white/[0.04] col-span-2 sm:col-span-2' : ''
+                }`}
               >
-                {/* Bottom border reveal on hover */}
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-b-xl" />
+                {/* Bottom border reveal */}
+                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left rounded-b-xl" />
 
-                {/* Tag */}
-                {skill.tag && (
-                  <span className="absolute top-4 right-4 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
-                    {skill.tag}
-                  </span>
-                )}
+                <div>
+                  <div className="flex items-start justify-between mb-3 gap-2">
+                    {/* Icon */}
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors shrink-0">
+                      {skill.icon}
+                    </div>
 
-                {/* Icon */}
-                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors duration-300">
-                  {skill.icon}
-                </div>
+                    {/* Tag */}
+                    {skill.tag && (
+                      <span className="text-[9px] sm:text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5 truncate max-w-[100px]">
+                        {skill.tag}
+                      </span>
+                    )}
+                  </div>
 
-                {/* Content */}
-                <div className="flex flex-col gap-2 flex-1">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                  {/* Title */}
+                  <h3 className="text-xs sm:text-sm font-semibold text-foreground tracking-tight leading-snug mb-1.5">
                     {skill.title}
                   </h3>
-                  <p className="text-xs text-muted-foreground font-light leading-relaxed">
+
+                  {/* Description — compact truncation on mobile unless expanded */}
+                  <p className={`text-[11px] sm:text-xs text-muted-foreground font-light leading-relaxed ${isExpanded ? '' : 'line-clamp-2 lg:line-clamp-none'}`}>
                     {skill.description}
                   </p>
                 </div>
 
+                {/* Mobile Tap-to-expand indicator */}
+                <div className="mt-3 pt-2 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-primary">
+                  <span className="opacity-80 lg:hidden">{isExpanded ? 'Tap to close' : 'Tap for details'}</span>
+                  <svg
+                    className={`w-3 h-3 transition-transform duration-300 lg:hidden ${isExpanded ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+
                 {/* View site link */}
-                {(skill as { link?: string }).link && (
+                {(skill as { link?: string }).link && isExpanded && (
                   <a
                     href={(skill as { link?: string }).link}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 text-[10px] font-mono text-primary border border-primary/30 rounded px-2.5 py-1.5 hover:bg-primary/10 hover:border-primary/60 transition-all duration-200 self-start group/lnk"
+                    className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-mono text-primary border border-primary/30 rounded px-2.5 py-1.5 hover:bg-primary/10 transition-all self-start"
                   >
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                       <polyline points="15 3 21 3 21 9"/>
                       <line x1="10" y1="14" x2="21" y2="3"/>
                     </svg>
-                    View Site
+                    View Site ↗
                   </a>
                 )}
               </div>
