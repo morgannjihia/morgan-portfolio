@@ -42,6 +42,15 @@ const dockItems = [
     ),
   },
   {
+    label: 'Recommendations',
+    href: '/recommendations',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.6}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+    ),
+  },
+  {
     label: 'Contact',
     href: '/contact',
     icon: (
@@ -58,9 +67,9 @@ export default function MobileDock() {
   return (
     <nav
       aria-label="Mobile Navigation Dock"
-      className="fixed bottom-4 inset-x-4 z-50 md:hidden pointer-events-none flex justify-center"
+      className="fixed bottom-4 inset-x-0 z-50 md:hidden pointer-events-none flex justify-center px-3"
     >
-      <div className="pointer-events-auto bg-background/90 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40 rounded-full px-2 py-2 flex items-center gap-0.5">
+      <div className="pointer-events-auto bg-background/90 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40 rounded-full px-2.5 py-1.5 flex items-center justify-around gap-1 max-w-sm w-full">
         {dockItems.map((item) => {
           const isActive = pathname === item.href;
 
@@ -68,9 +77,11 @@ export default function MobileDock() {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center justify-center py-1.5 px-3 rounded-full transition-all duration-300 active:scale-95 ${
+              aria-label={item.label}
+              title={item.label}
+              className={`relative flex items-center justify-center p-2.5 rounded-full transition-all duration-300 active:scale-95 ${
                 isActive
-                  ? 'bg-primary text-primary-foreground font-semibold scale-105 shadow-md shadow-primary/30'
+                  ? 'bg-primary text-primary-foreground font-semibold scale-110 shadow-md shadow-primary/30'
                   : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
               }`}
             >
@@ -79,9 +90,6 @@ export default function MobileDock() {
                 <span className="absolute inset-0 rounded-full bg-primary/20 blur-md" />
               )}
               <span className="relative z-10">{item.icon}</span>
-              <span className="relative z-10 text-[9px] font-mono tracking-tight mt-0.5">
-                {item.label}
-              </span>
             </Link>
           );
         })}
